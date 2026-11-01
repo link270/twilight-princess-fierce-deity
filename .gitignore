@@ -1,0 +1,12 @@
+.venv*/
+vendor/
+work/
+dist/
+reports/
+local.json
+*.blend1
+
+__pycache__/
+*.py[cod]
+.env
+.env.*

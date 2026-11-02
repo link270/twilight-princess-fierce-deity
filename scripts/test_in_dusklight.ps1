@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('stock','marker','roundtrip')][string]$Variant = 'marker',
+    [ValidateSet('stock','marker','roundtrip','hw','hw-animation')][string]$Variant = 'marker',
     [string]$Dusklight = "$env:USERPROFILE\Documents\Dusklight\dusklight.exe",
     [switch]$CopySaves,
     [ValidateRange(0,3)][int]$LoadSave = 0,
@@ -25,8 +25,31 @@ $settings = @{
     'game.autoSave' = $false
     'game.lastSelectedGameModeId' = 'vanilla'
 }
-$escapedId = "local.mitch.tp_link_$Variant".Replace('_','__').Replace('.','_')
+$modId = if ($Variant -eq 'hw-animation') { 'local.mitch.tp_link_hw_animation' } else { "local.mitch.tp_link_$Variant" }
+$escapedId = $modId.Replace('_','__').Replace('.','_')
 $settings["mod.$escapedId.enabled"] = $true
+if ($Variant -in @('hw','hw-animation')) {
+    $swords = Join-Path $project 'dist\tp-fd-swords.dusk'
+    if (-not (Test-Path -LiteralPath $swords)) { throw 'Build missing sword option: .venv/Scripts/python.exe scripts/build_swords.py' }
+    $luau = Join-Path (Split-Path $Dusklight -Parent) 'mods\luau_runtime.dusk'
+    if (-not (Test-Path -LiteralPath $luau)) { throw 'Dusklight Luau Support is required for the sword option.' }
+    Copy-Item -LiteralPath $swords -Destination (Join-Path $mods 'tp-fd-swords.dusk') -Force
+    Copy-Item -LiteralPath $luau -Destination (Join-Path $mods 'luau_runtime.dusk') -Force
+    $luauId = 'dev.twilitrealm.luau'.Replace('_','__').Replace('.','_')
+    $swordsId = 'local.mitch.tp_fd_swords'.Replace('_','__').Replace('.','_')
+    $settings["mod.$luauId.enabled"] = $true
+    $settings["mod.$swordsId.enabled"] = $true
+    # Preserve the menu choice across launcher runs, including a saved false value.
+    $swordSetting = "mod.$swordsId.replaceSwords"
+    $settings[$swordSetting] = $true
+    $previousConfig = Join-Path $profile 'config.json'
+    if (Test-Path -LiteralPath $previousConfig) {
+        $previousSettings = Get-Content -LiteralPath $previousConfig -Raw | ConvertFrom-Json
+        if ($previousSettings.PSObject.Properties.Name -contains $swordSetting) {
+            $settings[$swordSetting] = [bool]$previousSettings.$swordSetting
+        }
+    }
+}
 $settings | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $profile 'config.json') -Encoding utf8
 if ($CopySaves) {
     $region = Join-Path $normalProfile 'USA'

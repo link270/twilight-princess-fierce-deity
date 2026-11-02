@@ -1,5 +1,7 @@
 # Twilight Princess Fierce Deity mod project
 
+The optional [double helix sword companion](SWORDS.md) replaces both normal and Master swords at their original lengths and removes both scabbards. Use **F1 > Mods > Fierce Deity - Sword Option > Double helix swords (no sheath)**, then restart the game to apply the choice. The HW test launchers include it and retain the saved checkbox value.
+
 The local extraction → Blender → SuperBMD → asset-only `.dusk` pipeline is built and passes offline validation. **The magenta model overlay is confirmed in the starting cutscene by the user; the Blender roundtrip and gameplay animation acceptance are still pending.** No Fierce Deity assets have been imported or converted. Keep that conversion on hold until the checks below pass.
 
 This project lives at `C:\Users\Mitch\Documents\repos\twilight-princess-fierce-deity`. Source scripts and documentation are separate from ignored local tools, extracted game data, reports and bundles. Only scripts and documentation are tracked in Git; generated tools, assets, saves and bundles remain local and ignored.

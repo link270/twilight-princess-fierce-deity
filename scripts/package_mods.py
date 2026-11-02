@@ -4,10 +4,12 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import argparse
 import hashlib
 import json
+import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'assets'
 PACKAGES = ROOT / 'packages'
+NATIVE_PATHS = {'lib/windows-amd64/mod.dll', 'lib/linux-x86_64/mod.so'}
 
 
 def sha(data):
@@ -46,16 +48,35 @@ def prepare_native():
     (out / 'optional-assets.hpp').write_bytes('\n'.join(lines).encode('utf-8'))
 
 
+def validate_native(name, data):
+    if name not in NATIVE_PATHS:
+        raise ValueError('Unsupported native library path: ' + name)
+    if name.endswith('.dll'):
+        if len(data) < 64 or data[:2] != b'MZ':
+            raise ValueError('Windows library must be a PE image')
+        offset = struct.unpack_from('<I', data, 0x3c)[0]
+        if len(data) < offset + 6 or data[offset:offset+4] != b'PE\0\0' or struct.unpack_from('<H', data, offset+4)[0] != 0x8664:
+            raise ValueError('Windows library must target AMD64')
+    elif (len(data) < 64 or data[:6] != b'\x7fELF\x02\x01' or
+          struct.unpack_from('<HH', data, 16) != (3, 62)):
+        raise ValueError('Linux library must be an ELF64 little-endian x86_64 shared object')
+
+
 def update_native(bundle):
     with ZipFile(bundle) as z:
-        names = [n for n in z.namelist() if n.startswith('lib/windows-amd64/') and n.endswith('.dll')]
-        assert len(names) == 1, names
-        data = z.read(names[0])
-        assert data[:2] == b'MZ'
-        target = ASSETS / 'fierce-deity' / names[0]
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-        print('Updated tracked Windows runtime:', target.relative_to(ROOT))
+        names = [n for n in z.namelist() if n.startswith('lib/') and not n.endswith('/')]
+        if not names or len(names) != len(set(names)):
+            raise ValueError('Native bundle has no libraries or duplicate entries')
+        if json.loads(z.read('mod.json'))['id'] != 'local.mitch.tp_link_hw_animation':
+            raise ValueError('Native bundle belongs to a different mod')
+        payloads = {name: z.read(name) for name in names}
+        for name, data in payloads.items():
+            validate_native(name, data)
+        for name, data in payloads.items():
+            target = ASSETS / 'fierce-deity' / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            print('Updated tracked native runtime:', target.relative_to(ROOT))
 
 
 def write_zip(path, entries):
@@ -77,8 +98,10 @@ def build():
     character = {p.relative_to(ASSETS / 'fierce-deity').as_posix(): p.read_bytes()
                  for p in (ASSETS / 'fierce-deity').rglob('*') if p.is_file() and p.name != 'options.json'}
     libraries = [n for n in character if n.startswith('lib/')]
-    assert len(libraries) == 1 and libraries[0].startswith('lib/windows-amd64/')
-    assert character[libraries[0]][:2] == b'MZ'
+    if set(libraries) != NATIVE_PATHS:
+        raise ValueError('Release requires both Windows AMD64 and Linux x86_64 native libraries')
+    for name in libraries:
+        validate_native(name, character[name])
     character['mod.json'] = (ROOT / 'native/fierce-deity/mod.json').read_bytes()
     metadata = json.loads(character['mod.json'])
     assert metadata['id'] == 'local.mitch.tp_link_hw_animation' and 'runtime' not in metadata
@@ -107,7 +130,7 @@ def build():
     report = {'passed': True, 'packages': results, 'source_versions': manifest['source_versions'],
               'all_asset_hashes_verified': True, 'character_overlays_preserved': 42,
               'sword_option_targets': options['swords'], 'texture_option_resources': options['textures_2k'],
-              'midna_overlays_preserved': 3, 'native_runtime_sha256': sha(character[libraries[0]]),
+              'midna_overlays_preserved': 3, 'native_runtime_sha256': {name: sha(character[name]) for name in sorted(libraries)},
               'no_external_runtime_dependency': True, 'packaging_dependencies': 'Python 3 standard library'}
     out = ROOT / 'reports'; out.mkdir(exist_ok=True)
     (out / 'release-packaging.json').write_bytes((json.dumps(report, indent=2) + '\n').encode('utf-8'))

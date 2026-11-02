@@ -1,7 +1,7 @@
 {
   "id": "local.mitch.tp_link_hw_animation",
   "name": "Fierce Deity Link",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "Mitch",
-  "description": "Fierce Deity Link with animated hands, face, hair and cap. Includes optional Helix Sword and Master Helix Sword, matching icons and English names, and a 2K texture option. Windows x64 / Dusklight 2.0.3."
+  "description": "Fierce Deity Link with animated hands, face, hair and cap. Includes optional Helix Sword and Master Helix Sword, matching icons and English names, and a 2K texture option. Windows x64 and Linux x86_64 (Steam Deck) / Dusklight 2.0.3."
 }

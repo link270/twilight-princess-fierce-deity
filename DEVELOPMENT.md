@@ -3,7 +3,7 @@
 ## Layout
 
 - `packages/`: two installable `.dusk` files, combined download ZIP, installation notes and SHA-256 checksums. These outputs are tracked so a clone is directly usable.
-- `assets/fierce-deity/`: the four accepted Link BMDs, 38 facial BCKs, two 2048 PNGs, optional sword/scabbard models, four icons, USA English messages and the Windows x64 DLL.
+- `assets/fierce-deity/`: the four accepted Link BMDs, 38 facial BCKs, two 2048 PNGs, optional sword/scabbard models, four icons, USA English messages and the Windows x64 DLL / Linux x86_64 shared library.
 - `assets/midna/`: independent manifest, normal/shadow helmet models and HUD icon.
 - `assets/manifest.json`: exact hashes and provenance of the accepted runtime artwork. `assets/fierce-deity/options.json` maps the nine sword overlays and two texture replacements.
 - `native/fierce-deity/`: the combined native source. `native/runtime-probe/` is development-only and never ships in a release package.
@@ -18,7 +18,7 @@ Only Python 3's standard library is required. From the repository root:
 python scripts/package_mods.py
 ```
 
-This validates every tracked artwork hash, builds both `.dusk` files, verifies their ZIP entries and creates `packages/fierce-deity-and-midna.zip`. It does not need local config, a venv, source archives, a game dump, Blender or the SDK. The tracked DLL is used as-is. Native code is Windows x64 / Dusklight 2.0.3 only. Midna's asset-only package is independently installable; other platform/region support remains untested.
+This validates every tracked artwork hash, builds both `.dusk` files, verifies their ZIP entries and creates `packages/fierce-deity-and-midna.zip`. It does not need local config, a venv, source archives, a game dump, Blender or the SDK. The tracked DLL and `.so` are used as-is. Native code targets Windows x64 and Linux x86_64 / Dusklight 2.0.3. The packager requires both libraries and validates their PE/ELF architecture before shipping. ZIP compression may differ between Python/zlib versions, so compare entry hashes when comparing builds from different systems. Midna's asset-only package is independently installable; other platform/region support remains untested.
 
 The Link manifest keeps `local.mitch.tp_link_hw_animation` for update continuity. Its native service owns the saved `replaceSwords` and `use2KTextures` options and the settings UI. Dynamic overlays add/remove all nine sword resources together; runtime texture registrations control the two PNGs. The source texture hashes still describe 1024 CMPR data, while the replacement PNGs are 2048. PNGs live in `res/textures/`, outside auto-registered `textures/`, so disabling 2K really selects the embedded 1024 textures. Restart after option changes because the game caches assets.
 
@@ -33,6 +33,24 @@ Use Visual Studio C++ x64 build tools, CMake/Ninja and clang-cl. The pinned SDK 
 ```
 
 The local environment already has these tools. The builder generates its optional-resource header from tracked JSON, builds one DLL, updates `assets/fierce-deity/lib/windows-amd64/mod.dll` and repackages both mods. It never installs into the normal profile. `scripts/build_runtime_probe.ps1` builds the separate read-only facial/hand audit when deeper diagnostics are needed; it is excluded from player packages.
+
+## Rebuild the Linux x86_64 library
+
+Use Linux x86_64, including Ubuntu WSL2, with CMake 3.26+, Ninja, a C++20 compiler, Git and Python 3. On Ubuntu, the build dependencies are `build-essential cmake ninja-build git python3`. No build tools are needed to install the committed packages on Steam Deck.
+
+```bash
+bash scripts/build_fierce_deity_linux.sh
+```
+
+The script checks the same SDK and Aurora pins as Windows, generates the optional-resource header, builds with the Linux compiler, updates `assets/fierce-deity/lib/linux-x86_64/mod.so`, and repackages both native libraries into one `.dusk`. A missing SDK checkout is fetched at the pinned revision. The existing Windows DLL remains unchanged. To choose another compiler, set `CXX` for this command.
+
+The Linux v0.3.1 build uses GCC 13.3 on Ubuntu 24.04 x86_64. ELF inspection found only `libc.so.6`, with required versions GLIBC 2.2.5 and 2.4; it does not require a separate libstdc++ download. Entry points and required game symbols are checked against the verified official Dusklight v2.0.3 Linux AppImage executable with:
+
+```bash
+python3 scripts/verify_linux_binary.py --host /path/to/extracted/AppRun
+```
+
+This requires `readelf` from binutils. It checks ELF exports and forces eager dynamic linking of the `.so` in the official host using `--help`. It does not call mod initialization or run gameplay. The local WSL graphics test reached only the null-backend UI: Dusklight rejects the available software Vulkan adapter before activating mods. Actual Linux mod initialization, visual motion, option interaction and Steam Deck performance still need an on-device test. Local evidence: `reports/linux-binary-validation.json`.
 
 ## Asset editing
 

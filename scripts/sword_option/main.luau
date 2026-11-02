@@ -14,6 +14,7 @@ local targets = {
     { "/res/Layout/clctres/clctres/timg/ni_mastersword_48.bti", "res/icons/clctres/ni_mastersword_48.bti" },
     { "/res/Layout/itemicon/archive/timg/tt_kokirinoken_s3_tc.bti", "res/icons/itemicon/tt_kokirinoken_s3_tc.bti" },
     { "/res/Layout/itemicon/archive/timg/ni_mastersword_48.bti", "res/icons/itemicon/ni_mastersword_48.bti" },
+    { "/res/Msgus/bmgres/bmgres/zel_00.bmg", "res/text/zel_00.bmg" },
 }
 local handles = {}
 
@@ -31,7 +32,7 @@ local function apply(value)
             table.insert(handles, overlay.add_file(target[1], target[2]))
         end
     end
-    log.info("Double helix swords: " .. (value and "ON; both swords and menu icons replaced, scabbards removed" or "OFF; original swords, menu icons and scabbards restored") .. "; restart the game to reload equipment")
+    log.info("Double helix swords: " .. (value and "ON; both swords, menu icons and English names replaced, scabbards removed" or "OFF; original swords, menu icons, names and scabbards restored") .. "; restart the game to reload equipment and text")
 end
 
 enabled:subscribe(apply)
@@ -43,7 +44,7 @@ ui.register_mods_panel({
         panel:add_control({
             kind = "toggle",
             label = "Double helix swords (no sheath)",
-            help_rml = "Replace the normal sword and Master Sword with Fierce Deity's double helix sword and matching menu icons, each sized to the original. Remove both scabbards. Turn off to restore the original equipment and icons. Restart the game after changing this option.",
+            help_rml = "Use Helix Sword and Master Helix Sword, matching menu icons and English text, with each blade sized to the original. Remove both scabbards. Turn off to restore the original equipment, icons and names. Restart the game after changing this option.",
             config_var = enabled,
         })
         panel:add_text("Restart the game after changing this option.")

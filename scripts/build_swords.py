@@ -143,12 +143,13 @@ def validate():
 
 def build():
     from build_sword_icons import build as build_icons
+    from build_sword_texts import build as build_texts
 
     validation = json.loads((p.ROOT / 'reports/swords-validation.json').read_text())
     assert validation['passed']
     manifest = {'id': 'local.mitch.tp_fd_swords', 'name': 'Fierce Deity - Sword Option',
-                'version': '0.1.2', 'author': 'Mitch', 'runtime': 'dev.twilitrealm.luau@1.0',
-                'description': 'Optional double helix swords and matching equipment-menu icons, without scabbards. Master Sword has stronger colors and a faint glow. Toggle in this mod panel; restart the game to apply.'}
+                'version': '0.1.3', 'author': 'Mitch', 'runtime': 'dev.twilitrealm.luau@1.0',
+                'description': 'Helix Sword and Master Helix Sword, with matching menu icons and English names, without scabbards. Master Helix Sword has stronger colors and a faint glow. Restart the game to apply.'}
     entries = {'mod.json': json.dumps(manifest, indent=2).encode(),
                'res/main.luau': (p.ROOT / 'scripts/sword_option/main.luau').read_bytes()}
     for name, expected in validation['models'].items():
@@ -156,6 +157,7 @@ def build():
         assert p.sha(data) == expected
         entries['res/' + name + '.bmd'] = data
     entries.update(build_icons())
+    entries.update(build_texts())
     path = p.ROOT / 'dist/tp-fd-swords.dusk'
     with ZipFile(path, 'w', ZIP_DEFLATED) as z:
         for name, data in entries.items():

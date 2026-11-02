@@ -1,5 +1,11 @@
 # Optional Fierce Deity double helix swords
 
+Version **0.1.3** names the normal version **Helix Sword** and the upgraded version **Master Helix Sword**. The existing checkbox also switches English menu labels, item-get messages, descriptions, and explicit named references in story dialogue. It covers all 11 such messages in the configured USA English message archives, including the light-infused upgrade's label. Generic phrases such as "your sword" retain their wording. Other languages are not changed. Restart after toggling to reload cached text.
+
+`scripts/build_sword_texts.py` scans the extracted `res/Msgus` archives and adds one reversible `zel_00.bmg` overlay. It preserves message IDs, attributes, control commands, and all flow/lookup sections; only the 11 affected string offsets and appended replacement text change. The longer names have adjusted line breaks in four descriptions/dialogue sentences. `reports/sword-text-validation.json` lists every before/after message and source archive hash. Both models and all icons retain their v0.1.2 bytes. The shipped BMGs have stale file-length fields and may omit final-section padding; the parser preserves their actual flow/lookup bytes and updates the resulting file length.
+
+The bundle validates the exact menu label IDs (397, 398 and 430), all nine toggle targets, unchanged model/icon bytes and an idempotent text patch. The v0.1.3 script activated and the separate Master Sword checkpoint loaded successfully; evidence is in `reports/sword-text-bundle-validation.json` and `reports/runtime-sword-names/`. Visual checks of the longer menu labels and dialogue remain pending.
+
 Version **0.1.2** adds matching helix sword icons for both swords in the equipment screen and item details/HUD. They are transparent 48×48 renders of the actual replacement meshes, with a slightly brighter blue/green Master Sword icon. The existing sword checkbox enables or removes all four icon overlays along with the models. Restart the game after changing it. The accepted v0.1.1 sword models and glow are unchanged.
 
 Version **0.1.1** gives the Master Sword a restrained blue/green color boost and faint light-independent glow. The normal sword retains the accepted finish. The effect adds texture-colored emission rather than a particle aura or a light cast onto the environment. Only the Master Sword's `MAT3` section changes; both sword textures, all geometry, both hidden sheaths and the menu script remain byte-identical to v0.1.0. Scope proof is in `reports/swords-master-glow-scope.json`.
@@ -16,7 +22,7 @@ The already downloaded `work/source-candidates/mm3d.zip` contains `Fierce Deity 
 
 The fitted swords retain the original one-joint rigs, two shape slots, material names/order, and byte-identical `INF1`/`JNT1`. TP hides blade material 0 when stowed. The complete replacement therefore occupies the always-visible grip material slot; a tiny triangle inside the handle keeps the original blade slot valid. This allows the exposed double helix blade to appear on the back. The original sheath models retain their structures, materials and textures, with only their display-list primitive bytes replaced by GX NOPs.
 
-The companion contains no static `overlay/` entries. Its Luau script registers these eight overlays when the checkbox is on and removes them when it is off or the companion is disabled:
+The companion contains no static `overlay/` entries. Its Luau script registers these nine overlays when the checkbox is on and removes them when it is off or the companion is disabled:
 
 | Disc archive member | Replacement |
 | --- | --- |
@@ -28,6 +34,7 @@ The companion contains no static `overlay/` entries. Its Luau script registers t
 | `/res/Layout/clctres/clctres/timg/ni_mastersword_48.bti` | Master Sword equipment icon |
 | `/res/Layout/itemicon/archive/timg/tt_kokirinoken_s3_tc.bti` | Normal sword item-details/HUD icon |
 | `/res/Layout/itemicon/archive/timg/ni_mastersword_48.bti` | Master Sword item-details/HUD icon |
+| `/res/Msgus/bmgres/bmgres/zel_00.bmg` | English names, descriptions, item-get and named dialogue references |
 
 It requires Dusklight's bundled **Luau Support** (`dev.twilitrealm.luau@1.0`). The isolated test launcher copies that existing runtime into the test mods directory. The saved setting is `mod.local_mitch_tp__fd__swords.replaceSwords`. Neither the build nor the test launcher modifies the normal profile's configuration or mods.
 

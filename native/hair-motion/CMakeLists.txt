@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.26)
+project(tp_fd_hair_motion CXX)
+set(DUSKLIGHT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../vendor/dusklight-sdk-2.0.3" CACHE PATH "Pinned Dusklight SDK source")
+add_subdirectory("${DUSKLIGHT_DIR}/sdk" dusklight-sdk EXCLUDE_FROM_ALL)
+add_mod(tp_fd_hair_motion FEATURES game SOURCES hair_motion.cpp MOD_JSON mod.json)

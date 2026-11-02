@@ -1,6 +1,7 @@
 """Install Taka's Forest Temple practice checkpoint into local test profiles only."""
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -58,6 +59,10 @@ def inspect(data):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--variant', choices=('stock','marker','roundtrip','hw','hw-animation'), nargs='+',
+                        default=['stock','marker','roundtrip'])
+    variants = parser.parse_args().variant
     result = subprocess.run([
         "powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
         "if (Get-Process -Name dusklight -ErrorAction SilentlyContinue) { exit 1 }"
@@ -84,7 +89,7 @@ def main():
     (folder / "forest-temple-original.gci").write_bytes(data)
     (folder / "bug-limit-saves.txt").write_bytes(author_notes)
     installations = []
-    for variant in ("stock", "marker", "roundtrip"):
+    for variant in variants:
         target = ROOT / f"work/test-{variant}/profile/USA/Card A" / FILENAME
         target.parent.mkdir(parents=True, exist_ok=True)
         backup = None
@@ -110,7 +115,7 @@ def main():
               "installations": installations, "in_game_load_verified": False}
     reports = ROOT / "reports"
     reports.mkdir(exist_ok=True)
-    (reports / "save-setup.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    (reports / ("save-setup.json" if variants == ["stock","marker","roundtrip"] else "save-setup-"+"-".join(variants)+".json")).write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
 
 

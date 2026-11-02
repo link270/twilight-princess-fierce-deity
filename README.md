@@ -4,21 +4,26 @@ The separate [Midna Majora's Mask prototype](MIDNA_MASK_PROTOTYPE.md) replaces h
 
 The optional [double helix sword companion](SWORDS.md) replaces both normal and Master swords at their original lengths and removes both scabbards. Use **F1 > Mods > Fierce Deity - Sword Option > Double helix swords (no sheath)**, then restart the game to apply the choice. The HW test launchers include it and retain the saved checkbox value.
 
-The local extraction → Blender → SuperBMD → asset-only `.dusk` pipeline is built and passes offline validation. **The magenta model overlay is confirmed in the starting cutscene by the user; the Blender roundtrip and gameplay animation acceptance are still pending.** No Fierce Deity assets have been imported or converted. Keep that conversion on hold until the checks below pass.
+The local extraction -> Blender -> SuperBMD -> asset-only `.dusk` pipeline is built and passes offline validation. **The baseline milestone passed:** the user confirmed the magenta overlay and reported that the Blender roundtrip looked and behaved normally in game. This is user-observed acceptance, not an exhaustive action-by-action audit. The user selected **Hyrule Warriors: Definitive Edition**. A fitted prototype is built and passes independent conversion checks. The current HW build includes the [silver armor color correction](HW_COLORS.md). See [HW_PROTOTYPE.md](HW_PROTOTYPE.md) for the dedicated launcher and current runtime status.
 
 This project lives at `C:\Users\Mitch\Documents\repos\twilight-princess-fierce-deity`. Source scripts and documentation are separate from ignored local tools, extracted game data, reports and bundles. Only scripts and documentation are tracked in Git; generated tools, assets, saves and bundles remain local and ignored.
 
 The project was moved from `button-world-planning` on November 1, 2026. Original generated scenes are preserved in `work/pre-relocation-artifacts/`, and the original Python environment is retained in `.venv-before-relocation/`. The active environment and exports were rebuilt at this location. Historical runtime logs retain their original launch paths.
 
+The source-only MM3D and Hyrule Warriors appearance comparison is documented in [MODEL_COMPARISON.md](MODEL_COMPARISON.md).
+
+Current animated build: **v0.2.11**, the [2K comparison of the darker material/detail pass](TEXTURE_2K.md). Use `-OneKTextures` for the exact v0.2.10 1024 version. Older `-LighterTextures`, `-PreviousTextures` and `-OriginalTextures` comparisons remain available. Accepted geometry, wrists, hands, face and animations are preserved. Startup and offline checks passed; in-game 2K appearance/performance review remains pending.
+
 ## Ready to test
 
 | Bundle in `dist/` | Purpose | Expected appearance |
 | --- | --- | --- |
+| `tp-link-hw.dusk` | First HW Fierce Deity prototype on TP's original rig | Full HW appearance in Hero's Clothes; fixed expression, rigid cap and open fingers |
 | `tp-link-stock.dusk` | Byte-identical original model as an overlay | Normal Link; control for loading failures |
 | `tp-link-marker.dusk` | Original model with only the embedded `al_upbody` image data changed | Magenta upper tunic; skirt, face and hat retain their normal colors |
 | `tp-link-roundtrip.dusk` | Stock body geometry exported through Blender and rebuilt with SuperBMD | Normal Link; inspect deformation carefully |
 
-Each ZIP has exactly these two entries, with no outer project folder:
+Each baseline ZIP has exactly these two entries, with no outer project folder. The HW prototype has four model overlays, documented separately:
 
 ```text
 mod.json
@@ -142,15 +147,15 @@ Observed results with this dump:
 - Original ISO, archive and body model match their recorded SHA-256 hashes; Python dependency check passes.
 - User confirmed magenta Link in the starting cutscene on November 1, 2026. The corresponding visible-run log, `reports/runtime-marker/dusklight-20261101-160102.log`, records `local.mitch.tp_link_marker` activation and registration of one overlay. This proves the marker overlay reaches the game; it does not validate the converted geometry.
 
-Detailed generated evidence is in `reports/validation.json`, `reports/roundtrip.json`, `reports/marker.json`, `reports/bundle-*.json` and converter/Blender logs. A numerical bind-pose check cannot prove animated deformation, expressions or gameplay correctness.
+Detailed generated evidence is in `reports/validation.json`, `reports/roundtrip.json`, `reports/marker.json`, `reports/bundle-*.json` and converter/Blender logs. A numerical bind-pose check cannot prove animated deformation, expressions or gameplay correctness. The subsequent user-observed roundtrip test passed; the log confirms slot 2 loaded and the 152,224-byte replacement model was read. Detailed per-action coverage was not recorded.
 
 ## Test in Dusklight
 
-A progressed USA GameCube practice save is now installed in the three local test profiles. **Use slot 2, Forest Temple, for human Link in Hero's Clothes.** See [SAVE_TESTING.md](SAVE_TESTING.md) for the prepared launcher, source, validation, backups and reset instructions. Its in-game load still needs observation.
+A progressed USA GameCube practice save is now installed in the three local test profiles. **Use slot 2, Forest Temple, for human Link in Hero's Clothes.** See [SAVE_TESTING.md](SAVE_TESTING.md) for the prepared launcher, source, validation, backups and reset instructions. Its in-game load is confirmed by the roundtrip log and the user's successful test.
 
 The launcher uses separate **game settings, mods and saves** under `work/test-<variant>/` and logs under `reports/runtime-<variant>/`. It disables autosave and enables the selected mod in that test profile. Your normal config is read to obtain the ISO path. It does not install anything into the normal mods folder.
 
-Dusklight 2.0.3 still opens its shared Aurora graphics caches even with `--user-dir`. The sandbox blocked those writes during one smoke attempt. A second 20-second attempt outside the sandbox produced no confirmation of mod registration. Neither smoke attempt counts as a successful in-game test. A subsequent visible marker test was confirmed by the user and its activation log. The optional `-Smoke` mode uses the null backend and is only a startup diagnostic.
+Dusklight 2.0.3 still opens its shared Aurora graphics caches even with `--user-dir`. The sandbox blocked those writes during one smoke attempt. A second 20-second attempt outside the sandbox produced no confirmation of mod registration. Neither smoke attempt counts as a successful in-game test. A subsequent visible marker test was confirmed by the user and its activation log. The optional `-Smoke` mode now uses the normal graphics backend for a bounded 20-second startup check and captures stdout/stderr. Earlier null-backend attempts stopped before mod activation. A startup check cannot verify appearance or gameplay.
 
 Launch a visible test from PowerShell:
 
@@ -179,7 +184,13 @@ For a regular-profile test instead, copy **one bundle at a time** to `%APPDATA%\
 - [RenolY2 SuperBMD](https://github.com/RenolY2/SuperBMD) and [pinned release](https://github.com/RenolY2/SuperBMD/releases/tag/v2.5.0). Generic guidance warns about rigged strip behavior; use the TP helper flags and validate rather than substituting a different fork silently.
 - [Portable Blender download](https://download.blender.org/release/Blender3.6/blender-3.6.23-windows-x64.zip) and [published checksums](https://download.blender.org/release/Blender3.6/blender-3.6.23.sha256).
 
-No runtime code, gameplay hooks, animation replacements, Fierce Deity asset acquisition, other-outfit conversion or normal-profile mod installation is included. The marker cutscene test passed; head/face assembly, expressive animation compatibility and roundtrip visual/gameplay acceptance remain explicit later work.
+The stock baseline remains asset-only. The HW test now has an optional native equipment attachment companion; see [HW_FITTING.md](HW_FITTING.md). No animation replacements, other-outfit conversion or normal-profile mod installation is included. The marker and user-observed roundtrip tests passed. The HW prototype and its limitations are documented in [HW_PROTOTYPE.md](HW_PROTOTYPE.md). Facial expressions, hand poses and cap/hair movement remain later work.
+
+The separate v0.2.1 hand/face/cap test includes source-joint finger/thumb posing, corrected stray finger routing, restrained outer hair, a raised cap tail, rounder boots and the revised sheath attachment. Launch `scripts/test_progression_save.ps1 -Variant hw-animation`. See [HW_ANIMATION.md](HW_ANIMATION.md) for motion coverage, checks, build steps and remaining blinking/demo limitations.
+
+The current animation/feedback variant also extracts the original `AlAnm.arc` as needed for restrained facial animation overlays. See [HW_ANIMATION.md](HW_ANIMATION.md) for the v0.2.7 item-get wrist correction and the accepted hand/expression pipeline.
+
+The [BOTW/TOTK material study](BOTW_TOTK_STYLE_STUDY.md) proposes a later color/texture pass; it does not change the current test assets.
 
 ## Install Midna's Majora Mask on another machine
 

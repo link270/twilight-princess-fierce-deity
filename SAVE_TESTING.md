@@ -22,7 +22,7 @@ Close any other Dusklight instance, then run:
 & 'C:\Users\Mitch\Documents\repos\twilight-princess-fierce-deity\scripts\test_progression_save.ps1'
 ```
 
-This selects the **roundtrip mod** and asks Dusklight to load **slot 2** directly. Link should have a normal green tunic. If Dusklight presents file select instead, choose slot 2 manually. Check movement, rolling, sword attacks, targeting, available items, climbing and a room transition. The save's in-game load and the converted model's animated behavior still need observation.
+This selects the **roundtrip mod** and asks Dusklight to load **slot 2** directly. Link should have a normal green tunic. If Dusklight presents file select instead, choose slot 2 manually. Check movement, rolling, sword attacks, targeting, available items, climbing and a room transition. The user has since reported a successful roundtrip test with normal appearance and behavior. The runtime log confirms slot 2 loaded and the 152,224-byte replacement body model was read. Individual test actions were not separately recorded.
 
 For the same checkpoint with the marker or unmodified model:
 
@@ -53,3 +53,17 @@ Pinned pack SHA-256: `e49f46e3b2241e29b37e91fb9f6169f33bf97684618a28355d8670f601
 Selected GCI SHA-256: `c808286fb1c3a6ae81a9639e717d962d695d17215c5cb07fcf1c6c36c221696d`.
 
 Validation reference: [Dusklight's save restoration and per-quest-log checksum implementation](https://github.com/TwilitRealm/dusklight/blob/40457c6adb381928e4b5fef6ed459ed291edd5e2/src/m_Do/m_Do_MemCardRWmng.cpp). Downloaded saves, originals, backups and reports remain ignored by Git.
+
+## Hyrule Warriors prototype
+
+The user selected the HW appearance. Its separate practice profile is prepared and a bounded startup check loaded slot 2 with all four model overlays. Launch with the HW bundle already enabled:
+
+```powershell
+& 'C:\Users\Mitch\Documents\repos\twilight-princess-fierce-deity\scripts\test_progression_save.ps1' -Variant hw
+```
+
+Omitting `-Variant hw` still runs the accepted stock roundtrip. See [HW_PROTOTYPE.md](HW_PROTOTYPE.md) for the current limitations, validation and rebuild procedure. Facial expressions, hair/cap motion and finger poses are not finished in this prototype.
+
+The current `-Variant hw` launcher enables the asset model and its native equipment attachment companion. Add `-NoAttachment` to compare the original sheath placement. See [HW_FITTING.md](HW_FITTING.md) for the preserved back shape, boot cleanup, rebuild requirements and visual checks.
+
+The separate `hw-animation` profile has the validated slot 2 Forest Temple checkpoint. `scripts/test_progression_save.ps1 -Variant hw-animation` enables the animation bundle plus the revised attachment and rounder boots. The regular `hw` profile remains separate. See [HW_ANIMATION.md](HW_ANIMATION.md).

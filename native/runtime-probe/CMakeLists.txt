@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.26)
+project(tp_fd_runtime_probe CXX)
+set(DUSKLIGHT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../vendor/dusklight-sdk-2.0.3" CACHE PATH "Pinned Dusklight SDK source")
+add_subdirectory("${DUSKLIGHT_DIR}/sdk" dusklight-sdk EXCLUDE_FROM_ALL)
+add_mod(tp_fd_runtime_probe FEATURES game SOURCES probe.cpp MOD_JSON mod.json)
+target_include_directories(tp_fd_runtime_probe PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../reports/facial-runtime")

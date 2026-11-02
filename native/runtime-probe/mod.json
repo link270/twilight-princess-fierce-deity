@@ -1,0 +1,7 @@
+{
+  "id": "local.mitch.tp_link_hw_runtime_probe",
+  "name": "Fierce Deity runtime asset audit",
+  "version": "0.1.0",
+  "author": "Mitch",
+  "description": "Read-only diagnostics: verifies indexed facial-resource overlay bytes and logs active face clips. Changes no game state."
+}

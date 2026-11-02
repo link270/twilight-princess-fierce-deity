@@ -147,7 +147,7 @@ def build():
             assert bounds and bounds[0]>=812 and bounds[1]>=416 and bounds[2]<=908 and bounds[3]<=512
         print(label,'geometry error',error)
     manifest={'id':'local.mitch.tp_midna_majora_mask','name':"Midna's Majora Mask - Prototype",
-        'version':'0.1.3','author':'Mitch',
+        'version':'0.1.4','author':'Mitch',
         'description':"Midna wears HW Majora's Mask, with softly self-lit eyes and a matching HUD portrait. Cosmetic, asset-only. Special cutscene models remain stock."}
     entries={'mod.json':json.dumps(manifest,indent=2).encode()}
     for arc,member,label in SPECS:

@@ -20,17 +20,21 @@ def build_icon():
         layer.putalpha(alpha.filter(ImageFilter.MaxFilter(radius)))
         canvas=Image.alpha_composite(canvas,layer)
     rgb=ImageEnhance.Brightness(ImageEnhance.Color(icon).enhance(.80)).enhance(1.12)
-    mask=Image.alpha_composite(canvas,rgb).resize((50,50),Image.Resampling.LANCZOS)
+    mask=Image.alpha_composite(canvas,rgb).resize((60,60),Image.Resampling.LANCZOS)
     dump=OUT/'dump/files/res/Layout/main2D.arc'
     arc=p.RARC();arc.read(BytesIO(dump.read_bytes()))
     original=dict(p.archive_files(arc))[MEMBER].data.getvalue()
     texture=BTIFile(BytesIO(original))
     assert (texture.width,texture.height)==(64,64)
-    # Keep Midna's original portrait and lay the smaller mask over her face.
-    canvas=texture.render().convert('RGBA')
+    # Align the mask eyes with Midna's eyes, covering her mouth as well.
+    # Extra transparent space below the original portrait keeps all lower
+    # spikes visible; normalize the complete portrait back to the HUD's 64px.
+    canvas=Image.new('RGBA',(76,76))
+    canvas.alpha_composite(texture.render().convert('RGBA'),(6,0))
     original_pixels=canvas.copy()
-    canvas.alpha_composite(mask,(7,14))
-    assert canvas.crop((0,0,64,14)).tobytes()==original_pixels.crop((0,0,64,14)).tobytes()
+    canvas.alpha_composite(mask,(8,18))
+    assert canvas.crop((0,0,76,18)).tobytes()==original_pixels.crop((0,0,76,18)).tobytes()
+    canvas=canvas.resize((64,64),Image.Resampling.LANCZOS)
     canvas.save(OUT/'hud-icon.png')
     texture.replace_image(canvas)
     texture.save_changes()
@@ -48,5 +52,6 @@ def build_icon():
     preview.resize((768,256),Image.Resampling.NEAREST).save(p.ROOT/'reports/midna-mask-hud-comparison.png')
     return data,{'member':MEMBER,'original_sha256':p.sha(original),'sha256':p.sha(data),
                  'dimensions':[64,64],'format':decoded.image_format.name,
-                 'mask_size':[50,50],'mask_position':[7,14],
-                 'generated_from':'smaller model render composited over the original Midna portrait'}
+                 'composition_size':[76,76],'midna_position':[6,0],
+                 'mask_size':[60,60],'mask_position':[8,18],
+                 'generated_from':'model render aligned over original Midna eyes and mouth; complete portrait normalized to 64px'}

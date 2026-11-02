@@ -1,9 +1,10 @@
 # Midna's Majora Mask prototype
 
-Standalone asset-only package: `dist/tp-midna-majora-mask.dusk`, version 0.1.3,
+Standalone asset-only package: `dist/tp-midna-majora-mask.dusk`, version 0.1.4,
 mod ID `local.mitch.tp_midna_majora_mask`. Built for the local USA GameCube dump
 and Dusklight 2.0.3. It can be enabled alongside Fierce Deity Link because their
-overlay paths differ. Disable other mods replacing Midna's helmet.
+overlay paths differ. Disable other mods replacing Midna's helmet. See
+[release preparation](MIDNA_RELEASE.md) for packaging and distribution research.
 
 ## Try it
 
@@ -49,9 +50,11 @@ colored eye emission. The mask is rigidly weighted to the original `md_mask` joi
 hands, abilities, voice and animations are not replaced. Her face remains behind
 the mask. No code, scripts, dependencies or gameplay changes ship in the bundle.
 
-The HUD portrait retains the original Midna sprite. A 50x50 front rendering of
-the mask is composited at (7,14) over her face, leaving her helmet visible behind
-it. The mask has muted color, a charcoal outline and narrow weathered ivory rim
+The HUD portrait retains the original Midna sprite. A 60x60 front rendering of
+the mask is composited at (8,18), with Midna at (6,0), on a 76x76 transparent
+canvas. This aligns the eyes and covers her mouth while leaving her helmet
+visible behind it. The complete portrait is normalized to 64x64, keeping the
+lower spikes inside the existing HUD footprint. The mask has muted color, a charcoal outline and narrow weathered ivory rim
 to match the stock portrait. It is encoded at the original 64x64 C8 format with transparency.
 The existing pane, position, button label, alpha, pulse and layout remain intact.
 The image generator returned no image; the shipped icon is produced entirely
@@ -74,6 +77,8 @@ assets; the source ISO is only opened for reading.
   masked Midna portrait on the right, enlarged without smoothing to inspect the native pixels.
 - v0.1.3 changes only the HUD portrait and manifest relative to v0.1.2. Both BMD
   payloads, including the accepted fit and eye emission, remain byte-identical.
+- v0.1.4 enlarges and lowers the HUD mask relative to Midna's portrait to align
+  the eyes and cover the mouth. Both BMD payloads remain unchanged.
 - v0.1.2's accepted geometry sections match v0.1.1 byte-for-byte. Only normal
   mask `MAT3`/`TEX1` change; the shadow BMD is byte-identical. Encoded emission
   pixels are confined to the inspected eye atlas island. The HUD BTI is decoded

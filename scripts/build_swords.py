@@ -1,4 +1,4 @@
-"""Build the selectable double helix sword companion; no existing bundles are modified."""
+"""Build validated double helix resource inputs for the combined package."""
 import copy
 import json
 import shutil
@@ -147,18 +147,14 @@ def build():
 
     validation = json.loads((p.ROOT / 'reports/swords-validation.json').read_text())
     assert validation['passed']
-    manifest = {'id': 'local.mitch.tp_fd_swords', 'name': 'Fierce Deity - Sword Option',
-                'version': '0.1.3', 'author': 'Mitch', 'runtime': 'dev.twilitrealm.luau@1.0',
-                'description': 'Helix Sword and Master Helix Sword, with matching menu icons and English names, without scabbards. Master Helix Sword has stronger colors and a faint glow. Restart the game to apply.'}
-    entries = {'mod.json': json.dumps(manifest, indent=2).encode(),
-               'res/main.luau': (p.ROOT / 'scripts/sword_option/main.luau').read_bytes()}
+    entries = {}
     for name, expected in validation['models'].items():
         data = (OUT / (name + '.bmd')).read_bytes()
         assert p.sha(data) == expected
         entries['res/' + name + '.bmd'] = data
     entries.update(build_icons())
     entries.update(build_texts())
-    path = p.ROOT / 'dist/tp-fd-swords.dusk'
+    path = p.ROOT / 'work/swords/runtime-resources.zip'
     with ZipFile(path, 'w', ZIP_DEFLATED) as z:
         for name, data in entries.items():
             info = ZipInfo(name, (2026, 11, 1, 0, 0, 0))

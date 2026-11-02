@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.dusk binary
+*.bmd binary
+*.bck binary
+*.bti binary
+*.bmg binary
+*.dll binary
+*.png binary
+*.zip binary

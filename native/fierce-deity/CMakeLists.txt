@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.26)
+project(tp_fierce_deity CXX)
+set(DUSKLIGHT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../vendor/dusklight-sdk-2.0.3" CACHE PATH "Pinned Dusklight SDK source")
+add_subdirectory("${DUSKLIGHT_DIR}/sdk" dusklight-sdk EXCLUDE_FROM_ALL)
+add_mod(tp_fierce_deity FEATURES game SOURCES main.cpp MOD_JSON mod.json)
+target_include_directories(tp_fierce_deity PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../work/package-build")

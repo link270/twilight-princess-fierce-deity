@@ -5,9 +5,10 @@ param(
     [switch]$Smoke
 )
 $ErrorActionPreference = 'Stop'
+if (Get-Process -Name dusklight -ErrorAction SilentlyContinue) { throw 'Close Dusklight before the isolated Midna test.' }
 $project = Split-Path $PSScriptRoot -Parent
-$bundle = Join-Path $project 'dist\tp-midna-majora-mask.dusk'
-if (-not (Test-Path -LiteralPath $bundle)) { throw 'Run scripts/build_midna_mask.py first.' }
+$bundle = Join-Path $project 'packages\tp-midna-majora-mask.dusk'
+if (-not (Test-Path -LiteralPath $bundle)) { throw 'Run python scripts/package_mods.py first.' }
 $normal = Join-Path $env:APPDATA 'TwilitRealm\Dusklight'
 $config = Get-Content -LiteralPath (Join-Path $normal 'config.json') -Raw | ConvertFrom-Json
 $profile = Join-Path $project 'work\test-midna-mask\profile'
@@ -21,6 +22,10 @@ $settings = @{
     'backend.wasPresetChosen' = $true
     'game.autoSave' = $false
     'game.lastSelectedGameModeId' = 'vanilla'
+}
+foreach ($builtin in @('dev.twilitrealm.luau')) {
+    $escaped = $builtin.Replace('_','__').Replace('.','_')
+    $settings["mod.$escaped.enabled"] = $false
 }
 $settings["mod.$id.enabled"] = $true
 $settings | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $profile 'config.json') -Encoding utf8
@@ -53,7 +58,10 @@ if ($Smoke) {
         -WorkingDirectory (Split-Path $Dusklight -Parent) -PassThru `
         -RedirectStandardOutput (Join-Path $logs 'stdout.log') `
         -RedirectStandardError (Join-Path $logs 'stderr.log')
-    if (-not $process.WaitForExit(20000)) { Stop-Process -Id $process.Id }
+    if (-not $process.WaitForExit(20000)) {
+        Stop-Process -Id $process.Id
+        if (-not $process.WaitForExit(5000)) { throw "Test process did not finish stopping: $($process.Id)" }
+    }
     elseif ($process.ExitCode -ne 0) { throw "Dusklight exited: $($process.ExitCode). Inspect $logs" }
     Write-Output "Startup check finished. Inspect $logs; appearance still requires a visual check."
 } else {

@@ -1,0 +1,44 @@
+{
+  "swords": [
+    {
+      "target": "/res/Object/Alink/archive/bmwr/al_swa.bmd",
+      "resource": "res/al_swa.bmd"
+    },
+    {
+      "target": "/res/Object/Alink/archive/bmwe/al_swm.bmd",
+      "resource": "res/al_swm.bmd"
+    },
+    {
+      "target": "/res/Object/Alink/archive/bmwr/al_poda.bmd",
+      "resource": "res/al_poda.bmd"
+    },
+    {
+      "target": "/res/Object/Alink/archive/bmwe/al_podm.bmd",
+      "resource": "res/al_podm.bmd"
+    },
+    {
+      "target": "/res/Layout/clctres/clctres/timg/tt_kokirinoken_s3_tc.bti",
+      "resource": "res/icons/clctres/tt_kokirinoken_s3_tc.bti"
+    },
+    {
+      "target": "/res/Layout/clctres/clctres/timg/ni_mastersword_48.bti",
+      "resource": "res/icons/clctres/ni_mastersword_48.bti"
+    },
+    {
+      "target": "/res/Layout/itemicon/archive/timg/tt_kokirinoken_s3_tc.bti",
+      "resource": "res/icons/itemicon/tt_kokirinoken_s3_tc.bti"
+    },
+    {
+      "target": "/res/Layout/itemicon/archive/timg/ni_mastersword_48.bti",
+      "resource": "res/icons/itemicon/ni_mastersword_48.bti"
+    },
+    {
+      "target": "/res/Msgus/bmgres/bmgres/zel_00.bmg",
+      "resource": "res/text/zel_00.bmg"
+    }
+  ],
+  "textures_2k": [
+    "res/textures/tex1_1024x1024_4258217a9bcb53b2_14.png",
+    "res/textures/tex1_1024x1024_96d65f4b29f2888f_14.png"
+  ]
+}

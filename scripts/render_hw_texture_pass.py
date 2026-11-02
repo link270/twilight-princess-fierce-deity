@@ -6,7 +6,7 @@ R=Path(sys.argv[sys.argv.index('--')+1]);sys.path.insert(0,str(R/'scripts'));fro
 B=R/'work/hw-texture-v027-baseline';args=sys.argv[sys.argv.index('--')+1:];O=R/(args[1]if len(args)>1 else'reports/texture-pass-1024');W=R/(args[2]if len(args)>2 else'work/texture-pass-1024');O.mkdir(exist_ok=True)
 labels_config=json.loads((O/'comparison-labels.json').read_text())if (O/'comparison-labels.json').exists()else{'old':'OLD 1024 / v0.2.7','new':'NEW 1024 / v0.2.8'}
 # Reuse the verified native body pose fixture without its old render loop.
-s=R/'scripts/render_wrist_transition_v026.py';exec(s.read_text(encoding='utf-8').split("for code,clip,frame in")[0],globals())
+from native_pose_fixture import pose
 bpy.ops.wm.open_mainfile(filepath=str(B/'hw-tp.blend'));scene=bpy.context.scene;rig=next(o for o in scene.objects if o.type=='ARMATURE');mats=pose(rig,'waits',0);bodyC=rig.matrix_world.copy();geometry=[]
 def capture(obj,part,attach=Matrix.Identity(4),evaluated=False):
  src=obj.evaluated_get(bpy.context.evaluated_depsgraph_get())if evaluated else obj;mesh=src.to_mesh()if evaluated else obj.data;mesh.calc_loop_triangles()

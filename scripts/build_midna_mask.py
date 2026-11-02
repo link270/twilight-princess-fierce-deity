@@ -1,8 +1,6 @@
 """Build a separate asset-only Midna Majora helmet prototype. ISO is read-only."""
 import json
 import os
-import copy
-import math
 import xml.etree.ElementTree as ET
 from io import BytesIO
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -34,33 +32,6 @@ def dae(path):
         values=list(map(float,skin.find(f"c:source[@id='{mr}']/c:float_array",ns).text.split()))
         binds.append({name:values[i*16:(i+1)*16] for i,name in enumerate(names)})
     return geometries,binds
-
-def add_eye_glow(material, header):
-    """Add a low-intensity, unlit eye texture after the original lighting stage."""
-    source=Image.open(OUT/'majora_hw.png').convert('RGBA')
-    assert source.size==(1024,1024)
-    glow=Image.new('RGBA',source.size,(0,0,0,255))
-    # Both modeled eyes share this circular island in the inspected HW atlas.
-    for y in range(421,510):
-        for x in range(816,905):
-            distance=math.hypot(x-860,y-465)
-            strength=max(0,min(1,(42-distance)/5))
-            r,g,b,_=source.getpixel((x,y))
-            glow.putpixel((x,y),(round(r*strength),round(g*strength),round(b*strength),255))
-    glow.save(OUT/'majora_eyes.png')
-    assert any(glow.getpixel((x,y))[:3]!=(0,0,0) for y in range(425,506) for x in range(820,901))
-    stage=copy.deepcopy(material['TevStages'][0])
-    stage.update(ColorInA='Zero',ColorInB='TexColor',ColorInC='Konst',ColorInD='ColorPrev',
-        ColorScale='Scale_1',AlphaInA='Zero',AlphaInB='Zero',AlphaInC='Zero',AlphaInD='AlphaPrev',
-        AlphaScale='Scale_1')
-    material['TextureNames'][1]='majora_eyes:0'
-    material['TevStages'][1]=stage
-    material['TevOrders'][1]={'TexCoord':'TexCoord0','TexMap':'TexMap1','ChannelId':'Color0A0'}
-    material['KonstColors'][1]={'R':.2,'G':.2,'B':.2,'A':1.0}
-    material['ColorSels'][1]='KCSel_K1'
-    material['SwapModes'][1]=copy.deepcopy(material['SwapModes'][0])
-    eye_header=copy.deepcopy(header);eye_header['Name']='majora_eyes'
-    return eye_header
 
 def build():
     archive=OUT/'source/skull-kid-hw.zip'
@@ -97,7 +68,6 @@ def build():
     mats[0]['TextureNames'][0]='majora_hw:0'
     headers=json.loads((OUT/'normal-mask/normal-mask_tex_headers.json').read_text())
     headers[0]['Name']='majora_hw'
-    headers.append(add_eye_glow(mats[0],headers[0]))
     (OUT/'materials.json').write_text(json.dumps(mats,indent=2))
     (OUT/'headers.json').write_text(json.dumps(headers,indent=2))
     rawpath=OUT/'mask-raw.bmd'
@@ -137,18 +107,12 @@ def build():
             assert all(p.sections(data)[n]==stock[n] for n in ('MAT3','TEX1'))
         else:
             assert json.loads((dest/f'{label}_materials.json').read_text())==mats
-            assert {t['name'] for t in p.inspect(data)['textures']}=={'majora_hw','majora_eyes'}
-            # The added stage contributes only the eye map, independently of light.
-            assert mats[0]['TevStages'][1]['ColorInC']=='Konst'
-            assert mats[0]['TevStages'][1]['ColorInD']=='ColorPrev'
-            model=p.J3DFile(BytesIO(data))
-            emission=model.tex1.textures[model.tex1.texture_names.index('majora_eyes')].render().convert('RGB')
-            bounds=emission.getbbox()
-            assert bounds and bounds[0]>=812 and bounds[1]>=416 and bounds[2]<=908 and bounds[3]<=512
+            assert {t['name'] for t in p.inspect(data)['textures']}=={'majora_hw'}
+            assert len([stage for stage in mats[0]['TevStages'] if stage])==1
         print(label,'geometry error',error)
     manifest={'id':'local.mitch.tp_midna_majora_mask','name':"Midna's Majora Mask - Prototype",
-        'version':'0.1.4','author':'Mitch',
-        'description':"Midna wears HW Majora's Mask, with softly self-lit eyes and a matching HUD portrait. Cosmetic, asset-only. Special cutscene models remain stock."}
+        'version':'0.1.5','author':'Mitch',
+        'description':"Midna wears HW Majora's Mask with a matching masked HUD portrait. Cosmetic, asset-only. Special cutscene models remain stock."}
     entries={'mod.json':json.dumps(manifest,indent=2).encode()}
     for arc,member,label in SPECS:
         if label!='body': entries[f'overlay/res/Object/{arc}/{member}']=models[label]
@@ -168,8 +132,7 @@ def build():
         'source_archive_sha256':p.sha(archive.read_bytes()),'bundle':str(dest),
         'bundle_sha256':p.sha(dest.read_bytes()),'entries':list(entries),
         'geometry_max_position_errors':geometry_errors,
-        'hud':hud_report,'eye_emission':{'gain':.2,'texture':'majora_eyes','normal_model_only':True,
-                                      'shadow_material_effects_preserved':True},
+        'hud':hud_report,'eye_emission':{'enabled':False,'shadow_material_effects_preserved':True},
         'bind_pose_eye_coverage':json.loads((p.ROOT/'reports/midna-mask-eye-coverage.json').read_text()),
         'models':{n:p.inspect(d) for n,d in models.items()},
         'originals':{n:p.sha(d) for n,d in originals.items()},

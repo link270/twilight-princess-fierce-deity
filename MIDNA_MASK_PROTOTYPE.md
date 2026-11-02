@@ -1,6 +1,6 @@
 # Midna's Majora Mask prototype
 
-Standalone asset-only package: `dist/tp-midna-majora-mask.dusk`, version 0.1.4,
+Standalone asset-only package: `dist/tp-midna-majora-mask.dusk`, version 0.1.5,
 mod ID `local.mitch.tp_midna_majora_mask`. Built for the local USA GameCube dump
 and Dusklight 2.0.3. It can be enabled alongside Fierce Deity Link because their
 overlay paths differ. Disable other mods replacing Midna's helmet. See
@@ -38,10 +38,10 @@ overlay/res/Layout/main2D/main2d/timg/midona64.bti
 ```
 
 The normal helmet uses the mask geometry and diffuse texture from HW Skull Kid.
-v0.1.2 adds a second TEV stage: a 20% unlit contribution from an eye-only atlas
-map, added after the original lighting calculation. This keeps the eyes gently
-luminous in shadow; it does not cast light or add a bloom halo. Alpha continues
-through the original material so appearance/fade behavior is retained.
+v0.1.5 removes the eye emission added in v0.1.2, restoring the original single
+lighting stage and diffuse texture rendering. The mask fit and latest masked
+HUD portrait are retained. Alpha continues through the original material so
+appearance/fade behavior is retained.
 The shadow helmet uses the same geometry with its original shadow materials,
 textures, material name, and appearance/texture-animation bindings retained.
 The shadow form retains its original silhouette effect and does not receive
@@ -79,6 +79,8 @@ assets; the source ISO is only opened for reading.
   payloads, including the accepted fit and eye emission, remain byte-identical.
 - v0.1.4 enlarges and lowers the HUD mask relative to Midna's portrait to align
   the eyes and cover the mouth. Both BMD payloads remain unchanged.
+- v0.1.5 restores the pre-glow eye rendering. The extra eye texture and additive
+  material stage are removed; the mask geometry, shadow model and HUD remain unchanged.
 - v0.1.2's accepted geometry sections match v0.1.1 byte-for-byte. Only normal
   mask `MAT3`/`TEX1` change; the shadow BMD is byte-identical. Encoded emission
   pixels are confined to the inspected eye atlas island. The HUD BTI is decoded
@@ -99,7 +101,7 @@ assets; the source ISO is only opened for reading.
 - ZIP integrity, exact entry names, manifest and payload comparisons passed.
 - v0.1.1's closer/larger fit was accepted by the user from in-game screenshots.
   v0.1.2 startup activates the package, registers all three overlays, and loads
-  both replacement BMDs. The new eye lighting and HUD portrait still need an
+  both replacement BMDs. The latest restored eye rendering and HUD portrait need an
   in-game visual check; the startup log does not identify individual HUD texture
   fetches.
 - The initial v0.1.0 startup logs under `reports/runtime-midna-mask/` record mod activation,

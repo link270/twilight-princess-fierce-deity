@@ -67,7 +67,7 @@ developer workflow, not a polished player installer.
 1. Confirm the distribution approach with the catalog maintainers and document
    asset permissions/credits. Choose a license for original scripts separately
    from any third-party game assets; no license has been assigned here.
-2. Review the final HUD composition and eye glow in game. Check riding, head
+2. Review the final HUD composition and restored eye rendering in game. Check riding, head
    turns, warping and shadow transitions. Special cutscene models still retain
    stock helmets; disclose this limitation.
 3. Advertise only tested compatibility: Windows, Dusklight 2.0.3, USA GameCube

@@ -180,3 +180,43 @@ For a regular-profile test instead, copy **one bundle at a time** to `%APPDATA%\
 - [Portable Blender download](https://download.blender.org/release/Blender3.6/blender-3.6.23-windows-x64.zip) and [published checksums](https://download.blender.org/release/Blender3.6/blender-3.6.23.sha256).
 
 No runtime code, gameplay hooks, animation replacements, Fierce Deity asset acquisition, other-outfit conversion or normal-profile mod installation is included. The marker cutscene test passed; head/face assembly, expressive animation compatibility and roundtrip visual/gameplay acceptance remain explicit later work.
+
+## Install Midna's Majora Mask on another machine
+
+The player only needs `tp-midna-majora-mask.dusk`; Python, Blender, this repository,
+and the development test launcher are not required. The tested setup is
+**Dusklight 2.0.3 on Windows with the USA GameCube game dump (GZ2E01)**. Configure
+Dusklight with your own game dump before installing the mod.
+
+1. Copy `dist/tp-midna-majora-mask.dusk` from the build machine to the other
+   machine using a USB drive or file transfer. Keep it as a `.dusk` file without
+   extracting it.
+2. Close Dusklight on the destination machine. Press **Win+R** and enter:
+
+   ```text
+   %APPDATA%\TwilitRealm\Dusklight\mods
+   ```
+
+   If the `mods` folder does not exist, create it inside the Dusklight user folder.
+3. Place `tp-midna-majora-mask.dusk` in that folder.
+4. Launch Dusklight, open **Mod Manager**, and enable
+   **Midna's Majora Mask - Prototype**.
+5. Restart Dusklight and load your save. The package replaces Midna's normal and
+   shadow helmets and adds the masked HUD portrait. It can run alongside the
+   separate Fierce Deity Link mod. Disable other mods replacing Midna's helmet
+   or HUD portrait if they conflict.
+
+To update, close Dusklight, replace the existing `.dusk` with the newer file,
+and restart. To uninstall, disable the mod or remove its `.dusk`, then restart.
+Your game dump and saves are not modified by installing the package.
+
+Other desktop mod folders, from the [official modding documentation](https://github.com/TwilitRealm/dusklight/blob/main/docs/modding.md#asset-only-mods):
+
+- Linux: `~/.local/share/TwilitRealm/Dusklight/mods`
+- macOS: `~/Library/Application Support/TwilitRealm/Dusklight/mods`
+
+Those platforms and other game regions remain untested for this mod. Special
+cutscene helmets remain stock. See [MIDNA_MASK_PROTOTYPE.md](MIDNA_MASK_PROTOTYPE.md)
+for scope and testing, and [MIDNA_RELEASE.md](MIDNA_RELEASE.md) for public-release
+preparation. The built `.dusk` stays in the ignored `dist/` directory; source
+commits do not upload or publish the downloadable package.
